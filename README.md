@@ -2,19 +2,19 @@
 
 An interactive 3D version of the Primary Goal apprenticeship pedagogy, told as a rainforest rather than a farm.
 
-The pedagogy grows like a single giant tree. Read it from the ground up: what we believe sits in the roots, how we design sits on the forest floor and in the understorey, the learner's experience lives in the canopy, and the result breaks through at the top.
+Its basis is Tom Sherrington's *The Learning Rainforest*. Read it from the ground up: the rainforest floor, the roots, the trunk and branches, the canopy, and the emergent crown at the top.
 
 **Live site:** https://pgcs-lab.github.io/pgpedagogy/
 
 ## The five layers
 
-| # | Layer | What it shows | Group |
-|---|-------|---------------|-------|
-| 1 | Roots | What we believe about learning through apprenticeships (eight beliefs) | Curriculum design |
-| 2 | Forest floor | Design backwards from the change (a trail you plan from the target end first) | Curriculum design |
-| 3 | Understorey | Put each KSB where it is learned best | Curriculum design |
-| 4 | Canopy | How learning develops (a five-stage cycle on a looping vine) | Learner experience |
-| 5 | Emergent | The result: Knowledge, Skills, Behaviours, Identity, Impact | Outcome |
+| # | Layer | What it shows | Strand |
+|---|-------|---------------|--------|
+| 1 | Roots | Eight beliefs about learning through apprenticeships | Establishing the conditions |
+| 2 | Rainforest floor | Design backwards from the change (a trail you plan from the target end first) | The workplace context |
+| 3 | Trunk and branches | Put each KSB where it is learned best | Building the knowledge structure |
+| 4 | Canopy | How learning develops (a five-stage cycle on a looping vine) | Exploring the possibilities |
+| 5 | Emergent | The result: Knowledge, Skills, Behaviours, Identity, Impact | The outcome |
 
 Our guiding commitment: evidence-informed, inclusive and continuously innovative practice.
 
@@ -27,7 +27,11 @@ Our guiding commitment: evidence-informed, inclusive and continuously innovative
 
 ### Auto tour
 
-Click **Play the tour** on the intro screen, or the play button in the bottom-right corner. The camera climbs through every layer and item on a loop. Any click, drag, scroll or key press pauses it.
+Click **Play the tour** on the intro screen, or the play button in the bottom-right corner. The camera climbs through every layer and item on a loop (about two minutes a lap), with big on-screen captions and a progress bar along the bottom. Any click, drag, scroll or key press pauses it.
+
+### Festive lights
+
+From 20 November to 6 January the forest gets fairy lights through the canopy, a star on top and a hat for the macaw. The star button in the bottom-right corner switches them on or off at any time of year.
 
 ### Links straight to a layer
 
@@ -36,8 +40,8 @@ Add one of these to the end of the URL:
 | Link ending | Opens |
 |-------------|-------|
 | `#roots` | Layer 1 |
-| `#forest-floor` | Layer 2 |
-| `#understorey` | Layer 3 |
+| `#rainforest-floor` | Layer 2 (old `#forest-floor` links still work) |
+| `#trunk-and-branches` | Layer 3 (old `#understorey` links still work) |
 | `#canopy` | Layer 4 |
 | `#emergent` | Layer 5 |
 | `#tour` | Kiosk mode (see below) |
@@ -70,4 +74,4 @@ To set it up on a fresh repo: **Settings → Pages → Build and deployment → 
 
 ## Credits
 
-Pedagogy: Primary Goal. 3D version built with Claude.
+Pedagogy: Primary Goal, built on Tom Sherrington's *The Learning Rainforest* ([teacherhead.com](https://teacherhead.com)). 3D version built with Claude.
