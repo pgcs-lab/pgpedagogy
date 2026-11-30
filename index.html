@@ -75,6 +75,11 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 .more .x b{display:inline;font-size:13.5px;color:var(--ink)}
 .cta{margin-top:20px;display:inline-flex;align-items:center;gap:10px;background:var(--brand);color:#fff;font-weight:700;font-size:15px;padding:13px 20px;border-radius:999px;transition:transform .2s,box-shadow .2s;box-shadow:0 10px 30px rgba(0,114,245,.35)}
 .cta:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,114,245,.5)}
+#card .lens{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:rgba(246,244,236,.9);margin:0 0 12px;padding:4px 11px 4px 4px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+#card .lens span{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#f6f4ec;color:#0b1610}
+#card .lens.pg span{background:var(--brand);color:#fff}
+.credit{font-size:12.5px;color:var(--muted);margin-top:14px}
+.credit a{color:var(--ink)}
 @keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 .hint{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:.04em;pointer-events:none;transition:opacity 1s;text-shadow:0 1px 8px rgba(0,0,0,.6)}
@@ -85,7 +90,11 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 #tour .ic svg{width:12px;height:12px;fill:#fff}
 #tour[aria-pressed="true"]{background:var(--brand);border-color:var(--brand)}
 #tour[aria-pressed="true"] .ic{background:rgba(255,255,255,.2)}
-body.intro #tour{opacity:0;pointer-events:none}
+body.intro #tour,body.intro #festive{opacity:0;pointer-events:none}
+#festive{position:fixed;right:200px;bottom:30px;z-index:3;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .2s,background .25s,opacity .8s}
+#festive:hover{transform:translateY(-2px)}
+#festive svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+#festive[aria-pressed="true"] svg{fill:#ffd24a;stroke:#ffd24a;filter:drop-shadow(0 0 6px rgba(255,210,74,.8))}
 .prog{position:sticky;bottom:-22px;margin:18px -26px -22px;height:3px;background:rgba(255,255,255,.08);overflow:hidden}
 .prog span{display:block;height:100%;background:var(--brand);transform-origin:left;transform:scaleX(0);animation:prog linear forwards}
 @keyframes prog{to{transform:scaleX(1)}}
@@ -114,6 +123,7 @@ body.intro #card,body.intro #rail,body.intro .logo{opacity:0;pointer-events:none
 
 @media (max-width:820px){
   #tour{right:12px;top:66px;bottom:auto;padding:6px;}
+  #festive{right:58px;top:66px;bottom:auto;width:42px;height:42px}
   #tour .tx{display:none}
   .logo{left:18px;top:18px;width:116px}
   #rail{right:12px;top:16px;transform:none;flex-direction:row;gap:2px}
@@ -137,13 +147,14 @@ body.intro #card,body.intro #rail,body.intro .logo{opacity:0;pointer-events:none
 <nav id="rail" aria-label="Layers of the tree"></nav>
 <section id="card" aria-live="polite"></section>
 <div class="hint">Drag to explore · click anything that glows</div>
+<button id="festive" aria-pressed="false" aria-label="Festive lights"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg></button>
 <button id="tour" aria-pressed="false"><span class="ic"></span><span class="tx">Play tour</span></button>
 <div id="toast"></div>
 <div id="intro">
   <div class="box">
     <div class="mark" aria-label="Primary Goal"></div>
     <h1>Our Apprenticeship<br>Pedagogy</h1>
-    <p class="commit">Evidence-informed, inclusive &amp; continuously innovative practice</p>
+    <p class="commit">Evidence-informed, inclusive &amp; continuously innovative practice<br><span style="font-size:.85em;opacity:.8">Inspired by Tom Sherrington’s <i>The Learning Rainforest</i></span></p>
     <div class="btns">
       <button class="cta" id="start">Enter the rainforest <span aria-hidden="true">&rarr;</span></button>
       <button class="ghost" id="play">&#9654;&nbsp; Play the tour</button>
@@ -168,9 +179,9 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------------- content ---------------- */
 const LEVELS = [
- { id:'roots', stratum:'Roots', short:'What we believe', group:'Curriculum design', color:0xf5b82e,
+ { id:'roots', stratum:'Roots', short:'Establishing the conditions', lens:['s','Establishing the conditions'], group:'Curriculum design', color:0xf5b82e,
    title:'What we believe about learning through apprenticeships',
-   intro:'Everything grows from here. These eight beliefs feed every programme we design, every session we run and every conversation with an employer.',
+   intro:'Establishing the conditions. These eight beliefs nourish and shape everything that grows from them.',
    callout:['Evidence-informed teaching + coaching + authentic workplace participation','Enabled jointly by learner, provider and employer.'],
    items:[
     {t:'Learner agency & self-regulation', d:'Apprentices own their learning. They set goals, monitor their progress and know what to do when they get stuck.'},
@@ -182,9 +193,9 @@ const LEVELS = [
     {t:'Inclusive, accessible & responsive', d:'Every apprentice can take part and succeed. We adapt to people, not the other way round.'},
     {t:'Adaptive expertise & workplace impact', d:'The aim is not a ticked checklist. It is people who can handle the unfamiliar and make work better.'},
    ]},
- { id:'forest-floor', stratum:'Forest floor', short:'Design backwards', group:'Curriculum design', color:0x9be35a,
+ { id:'rainforest-floor', stratum:'Rainforest floor', short:'The workplace context', lens:['pg','Our addition to the metaphor'], group:'Curriculum design', color:0x9be35a,
    title:'Design backwards from the change',
-   intro:'Work backwards from changed learner behaviour, not forwards from the KSB list or slide content. The trail leads out to the change we want, so we plan it from that end first.',
+   intro:'The ground the learning journey grows from: the workplace and the change it needs. We work backwards from changed learner behaviour, not forwards from the KSB list or slide content.',
    callout:['Follow the trail in reverse','Start at the target, walk back to the trailhead, then check the journey still leads to the change.'],
    items:[
     {t:'Desired workplace change', q:'What should the learner do differently?', d:'Start with the behaviour you want to see at work on a Monday morning.'},
@@ -192,18 +203,18 @@ const LEVELS = [
     {t:'KSBs & foundations', q:'What knowledge, skills, behaviours and practices are required?', d:'Only now map to the standard, pulling in the KSBs the change actually depends on.'},
     {t:'Design the journey', q:'What experiences will enable the change?', d:'Build the sequence of experiences that gets the learner from here to there.'},
    ]},
- { id:'understorey', stratum:'Understorey', short:'Where KSBs are learned best', group:'Curriculum design', color:0x4aa3ff,
+ { id:'trunk-and-branches', stratum:'Trunk and branches', short:'Building the knowledge structure', lens:['s','Building the knowledge structure'], group:'Curriculum design', color:0x4aa3ff,
    title:'Put each KSB where it is learned best',
-   intro:'Not everything needs a live session. Each piece of knowledge, skill or behaviour goes to the branch where it grows best.',
+   intro:'Building the knowledge structure. We put each KSB on the branch where it grows best, so learners build it, connect it and apply it.',
    callout:['Protect live time','for modelling, interpretation, application, challenge and feedback.'],
    items:[
     {t:'Build foundations', q:'Easy, technology-enabled', d:'Fast techniques, low-stakes practice and just-in-time knowledge. Self-paced content clears the ground so live time isn’t spent on what a video does better.'},
     {t:'Make sense together', q:'Explain, question, discuss and challenge', d:'Live sessions with coaches and peers, where understanding gets tested, stretched and connected to real work.'},
     {t:'Apply, test & improve at work', q:'Practice with workplace support and feedback', d:'The real job is where it sticks. Line managers and mentors close the loop with support and feedback.'},
    ]},
- { id:'canopy', stratum:'Canopy', short:'How learning develops', group:'Learner experience', color:0xff4b3a,
+ { id:'canopy', stratum:'Canopy', short:'Exploring the possibilities', lens:['s','Exploring the possibilities'], group:'Learner experience', color:0xff4b3a,
    title:'How learning develops',
-   intro:'A cycle, not a conveyor belt. Learners travel round it again and again, and every loop reaches a little further.',
+   intro:'Exploring the possibilities. Our learning cycle gives learners different ways to encounter, practise, examine and extend what they know, and every loop reaches a little further.',
    callout:['Good storytelling connects the journey','The vine that ties the cycle together: authentic, connected stories place learners in purposeful workplace decisions, contextualise dilemmas, and mirror and transfer to practice.'],
    items:[
     {t:'Encounter / provocation', d:'Meet a meaningful workplace challenge, story or activity.'},
@@ -212,9 +223,9 @@ const LEVELS = [
     {t:'Examine impact', d:'Evaluate actions, feedback and outcomes.'},
     {t:'Adapt & advance', d:'Innovate and generalise. Apply across contexts.'},
    ]},
- { id:'emergent', stratum:'Emergent', short:'The result', group:'Outcome', color:0xffe7a0,
+ { id:'emergent', stratum:'Emergent', short:'The result', lens:['pg','Our addition to the metaphor'], group:'Outcome', color:0xffe7a0,
    title:'The result',
-   intro:'What breaks through the canopy: changed professional behaviour, improved workplace practice and the capability to adapt and innovate.',
+   intro:'Where it all breaks through: learning expressed as impact at work. Changed professional behaviour, improved workplace practice and the capability to adapt and innovate in new contexts.',
    items:[
     {t:'Knowledge', d:'Secure understanding they can explain, connect and use.'},
     {t:'Skills', d:'They can do it, to standard, in the real workplace.'},
@@ -449,6 +460,43 @@ for(let i=0;i<5;i++){
   hotspot(new V3(c*2.9,36.9,s*2.9), 4, i, .5);
 }
 
+/* ---------------- festive: fairy lights, a star, and a hat for the macaw ---------------- */
+const festive = new THREE.Group(); scene.add(festive);
+const BULB_COLS=[0xff4a3d,0xffd23f,0x3ddc6a,0x4a9bff,0xfff3d6].map(c=>new THREE.Color(c));
+const bulbs=[];
+function lightString(pointAt, n, droops=0){ // pointAt(u) -> V3 along the string
+  const pts=[]; for(let k=0;k<=n;k++){ const u=k/n, p=pointAt(u); if(droops) p.y -= .55*Math.abs(Math.sin(Math.PI*droops*u)); pts.push(p); }
+  festive.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color:0x1d3317})));
+  pts.forEach((p,k)=>bulbs.push({p, c:BULB_COLS[(k+bulbs.length)%BULB_COLS.length], ph:R(0,6.28), sp:R(1.2,2.6)}));
+}
+// along the canopy vine, swagging between the five limbs
+lightString(u=>ring.getPoint(u).add(new V3(0,-.12,0)), 150, 5);
+// draped round the canopy roof
+lightString(u=>{ const a=u*Math.PI*2; return new V3(Math.cos(a)*12.2, 25.4+Math.sin(a*3)*.4, Math.sin(a)*12.2); }, 170, 9);
+// a ring of lights round the emergent crown
+lightString(u=>{ const a=u*Math.PI*2+.3; return new V3(Math.cos(a)*6.4, 32.3, Math.sin(a)*6.4); }, 90, 7);
+const bulbMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.085,8,6), new THREE.MeshBasicMaterial({color:0xffffff}), bulbs.length);
+{ const o=new THREE.Object3D(); bulbs.forEach((b,k)=>{ o.position.copy(b.p); o.updateMatrix(); bulbMesh.setMatrixAt(k,o.matrix); bulbMesh.setColorAt(k,b.c); }); }
+festive.add(bulbMesh);
+const bulbTmp=new THREE.Color();
+function twinkle(t){ bulbs.forEach((b,k)=>{ bulbTmp.copy(b.c).multiplyScalar(1.4+1.6*(.5+.5*Math.sin(t*b.sp+b.ph))); bulbMesh.setColorAt(k,bulbTmp); }); bulbMesh.instanceColor.needsUpdate=true; }
+// the star at the very top
+const star=(()=>{ const sh=new THREE.Shape(); for(let k=0;k<10;k++){ const r=k%2?.42:1, a=Math.PI/2+k*Math.PI/5; k? sh.lineTo(Math.cos(a)*r,Math.sin(a)*r) : sh.moveTo(Math.cos(a)*r,Math.sin(a)*r); } sh.closePath();
+  const g=new THREE.ExtrudeGeometry(sh,{depth:.22,bevelEnabled:true,bevelThickness:.08,bevelSize:.06,bevelSegments:2}); g.center();
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xffd24a,emissive:0xffb400,emissiveIntensity:2.2,roughness:.3,metalness:.2}));
+  m.position.set(0,39.6,0); m.scale.setScalar(.95);
+  const h=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xffd36a,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false})); h.scale.setScalar(5); m.add(h);
+  festive.add(m); return m; })();
+// a Santa hat for the macaw
+const hat=new THREE.Group();
+{ const red=mat(0xd42a22), wht=mat(0xf7f4ee);
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(.27,.62,10), red); cone.position.set(0,.5,-.05); cone.rotation.x=-.45; hat.add(cone);
+  const brim=new THREE.Mesh(new THREE.TorusGeometry(.26,.075,6,16), wht); brim.rotation.x=Math.PI/2; brim.position.y=.22; hat.add(brim);
+  const bob=new THREE.Mesh(new THREE.IcosahedronGeometry(.1,1), wht); bob.position.set(0,.74,-.22); hat.add(bob); }
+const nowD=new Date(), FESTIVE_DEFAULT = nowD.getMonth()===11 || (nowD.getMonth()===10 && nowD.getDate()>=20) || (nowD.getMonth()===0 && nowD.getDate()<=6); // 20 Nov to 6 Jan
+let isFestive=false;
+function setFestive(on){ isFestive=on; festive.visible=on; hat.visible=on; const b=document.getElementById('festive'); if(b){ b.setAttribute('aria-pressed',String(on)); b.title=on?'Festive lights: on':'Festive lights: off'; } }
+
 /* ---------------- views ---------------- */
 const VIEWS = [
   {pos:[13.5,13,13.5], target:[0,1,0]},
@@ -530,6 +578,7 @@ function makeMacaw(){
   return g;
 }
 const macaw = makeMacaw();
+macaw.userData.head.add(hat);
 const PERCH_T = 2/5+.1, perchP = ring.getPoint(PERCH_T).add(new V3(0,.2,0)), perchA = RING_A0+PERCH_T*Math.PI*2;
 macaw.position.copy(perchP); macaw.rotation.y = Math.PI/2 - perchA; macaw.scale.setScalar(1.15); scene.add(macaw);
 const macawHit = new THREE.Mesh(new THREE.SphereGeometry(1.2,8,6), new THREE.MeshBasicMaterial({visible:false})); macawHit.position.y=.7; macaw.add(macawHit);
@@ -579,7 +628,7 @@ function renderCard(animate){
       card.style.setProperty('--c','#ffffff');
       card.innerHTML=`<div class="kick"><i style="background:var(--brand);box-shadow:0 0 10px var(--brand)"></i>The whole tree</div>
         <h2>Rooted in belief.<br>Grown for impact.</h2>
-        <p>Five layers, from the roots to the emergent crown. Climb it in order, or click anything that glows.</p>
+        <p>Five layers, from the rainforest floor to the emergent crown. Climb it in order, or click anything that glows.</p>
         <button class="cta" data-go="0">Begin at the roots <span aria-hidden="true">&rarr;</span></button>${progBar()}`;
     } else {
       const L=LEVELS[cur], it=sel>=0? L.items[sel] : null;
@@ -616,7 +665,8 @@ function pick(L,i){
   flyTo(itemView(L, LEVELS[L].items[i].pos), 1.4);
   renderCard(lvl);
 }
-addEventListener('hashchange',()=>{ if(location.hash==='#tour'){ kiosk=true; enter(); if(!auto) startAuto(); return; } const l=LEVELS.findIndex(L=>L.id===location.hash.slice(1)); if(l!==cur) go(l); });
+const levelFromHash=()=>{ let h=location.hash.slice(1); if(h==='understorey') h='trunk-and-branches'; if(h==='forest-floor') h='rainforest-floor'; return LEVELS.findIndex(L=>L.id===h); };
+addEventListener('hashchange',()=>{ if(location.hash==='#tour'){ kiosk=true; enter(); if(!auto) startAuto(); return; } const l=levelFromHash(); if(l!==cur) go(l); });
 addEventListener('keydown',e=>{
   if(!$('#intro').classList.contains('gone')) return;
   if(e.key==='ArrowRight'||e.key==='ArrowUp'){ e.preventDefault(); go(cur<4?cur+1:-1); }
@@ -702,6 +752,7 @@ function frame(){
     u.core.material.emissiveIntensity = (lit ? 2.4 : .5)*(u.L===4?.45:1);
     u.halo.material.opacity = lit ? .45 : .12; });
   crownCore.rotation.y += dt*.3;
+  if(isFestive){ twinkle(t); star.rotation.y += dt*.6; }
   pulses.forEach(s=>{ s.position.copy(ring.getPoint((t*.045+s.userData.o)%1)); s.position.y+=.26; });
   shafts.forEach(s=>s.material.opacity=.035+.02*Math.sin(t*.4+s.userData.ph));
 
@@ -747,9 +798,10 @@ function updateLabels(){
 }
 
 renderCard(false); resize();
-tourBtn();
+tourBtn(); setFestive(FESTIVE_DEFAULT);
+document.getElementById('festive').addEventListener('click',()=>{ setFestive(!isFestive); toast(isFestive?'Festive lights on':'Festive lights off'); });
 if(location.hash==='#tour'){ kiosk=true; enter(); startAuto(); }
-const startL = LEVELS.findIndex(L=>L.id===location.hash.slice(1));
+const startL = levelFromHash();
 if(startL>=0){ $('#intro').classList.add('gone'); document.body.classList.remove('intro'); go(startL); }
 requestAnimationFrame(()=>{ frame(); setTimeout(()=>$('#loader').classList.add('gone'),250); });
 </script>
