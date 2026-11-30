@@ -101,6 +101,26 @@ body.intro #tour,body.intro #festive{opacity:0;pointer-events:none}
 #intro .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:up 1s .45s ease both}
 .ghost{margin-top:20px;display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:16px;padding:15px 24px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);transition:background .2s}
 .ghost:hover{background:rgba(255,255,255,.1)}
+/* cinematic tour */
+body.touring #card{opacity:0;transform:translateY(20px);pointer-events:none}
+body.touring #rail{opacity:.35}
+body.touring .lbl.on:not(.active){opacity:.55}
+body.touring .lbl .t{max-width:0!important;opacity:0!important;padding:4px 0!important}
+#cine{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);width:min(900px,calc(100vw - 40px));text-align:center;pointer-events:none;z-index:2;opacity:0;transition:opacity .5s}
+body.touring #cine{opacity:1}
+#cine .ck{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--c,#fff)}
+#cine .ck i{width:9px;height:9px;border-radius:50%;background:var(--c,#fff);box-shadow:0 0 14px var(--c,#fff)}
+#cine .ct{font-weight:800;font-size:clamp(30px,4.6vw,58px);line-height:1.02;letter-spacing:-.03em;margin:10px 0 10px;text-shadow:0 4px 40px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.4)}
+#cine .cd{font-size:clamp(15px,1.5vw,19px);line-height:1.45;color:rgba(246,244,236,.9);max-width:680px;margin:0 auto;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+#cine.swap .ck,#cine.swap .ct,#cine.swap .cd{opacity:0;transform:translateY(14px)}
+#cine .ck,#cine .ct,#cine .cd{transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+#cine .ct{transition-delay:.06s}#cine .cd{transition-delay:.12s}
+#cinebg{position:fixed;left:0;right:0;bottom:0;height:46vh;pointer-events:none;background:linear-gradient(transparent,rgba(3,10,6,.62));opacity:0;transition:opacity .6s;z-index:1}
+body.touring #cinebg{opacity:1}
+#tourbar{position:fixed;left:0;right:0;bottom:0;height:4px;display:flex;gap:3px;z-index:3;opacity:0;transition:opacity .5s;pointer-events:none}
+body.touring #tourbar{opacity:1}
+#tourbar span{flex:var(--n);background:rgba(255,255,255,.18);position:relative;overflow:hidden}
+#tourbar span b{position:absolute;inset:0;background:var(--c);transform-origin:left;transform:scaleX(var(--p,0))}
 #toast{position:fixed;left:50%;top:28px;transform:translate(-50%,-30px);opacity:0;transition:.4s;background:var(--brand);color:#fff;padding:11px 18px;border-radius:999px;font-weight:600;font-size:14px;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:4}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -122,6 +142,7 @@ body.intro #card,body.intro #rail,body.intro .logo{opacity:0;pointer-events:none
 #err{display:none;position:fixed;inset:0;place-items:center;text-align:center;padding:30px;z-index:10;background:#122a1c}
 
 @media (max-width:820px){
+  #cine{bottom:40px}#cine .ck{font-size:11px}
   #tour{right:12px;top:66px;bottom:auto;padding:6px;}
   #festive{right:58px;top:66px;bottom:auto;width:42px;height:42px}
   #tour .tx{display:none}
@@ -149,6 +170,9 @@ body.intro #card,body.intro #rail,body.intro .logo{opacity:0;pointer-events:none
 <div class="hint">Drag to explore · click anything that glows</div>
 <button id="festive" aria-pressed="false" aria-label="Festive lights"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg></button>
 <button id="tour" aria-pressed="false"><span class="ic"></span><span class="tx">Play tour</span></button>
+<div id="cinebg"></div>
+<div id="cine"><div class="ck"></div><div class="ct"></div><div class="cd"></div></div>
+<div id="tourbar"></div>
 <div id="toast"></div>
 <div id="intro">
   <div class="box">
@@ -293,6 +317,15 @@ function glowTex(){ const c=document.createElement('canvas'); c.width=c.height=6
   const gr=g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(.22,'rgba(255,255,255,.55)'); gr.addColorStop(1,'rgba(255,255,255,0)');
   g.fillStyle=gr; g.fillRect(0,0,64,64); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 const GLOW = glowTex();
+const RINGTEX = (()=>{ const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d');
+  const gr=g.createRadialGradient(64,64,40,64,64,62); gr.addColorStop(0,'rgba(255,255,255,0)'); gr.addColorStop(.7,'rgba(255,255,255,1)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr; g.fillRect(0,0,128,128); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
+const bursts=[];
+function burst(pos,color,size=1,delay=0){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:RINGTEX,color,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+  s.position.copy(pos); scene.add(s); bursts.push({s,t0:performance.now()+delay*1000,size}); }
+function updateBursts(){ const now=performance.now(); for(let k=bursts.length-1;k>=0;k--){ const b=bursts[k], u=(now-b.t0)/1100; if(u<0) continue;
+  if(u>=1){ scene.remove(b.s); b.s.material.dispose(); bursts.splice(k,1); continue; }
+  const e=1-Math.pow(1-u,3); b.s.scale.setScalar(b.size*(1+e*7)); b.s.material.opacity=(1-u)*.9; } }
 
 /* ---------------- ground ---------------- */
 function groundH(x,z){ const d=Math.hypot(x,z); const h=(Math.sin(x*.13)+Math.cos(z*.11))*.6+Math.sin(x*.37+z*.29)*.3; return h*THREE.MathUtils.smoothstep(d,9,30); }
@@ -595,6 +628,7 @@ function itemView(L,pos){
 let tween=null;
 const isNarrow = () => innerWidth<=820;
 function flyTo(v, dur=1.8){
+  if(auto) dur=Math.min(dur,1.15);
   const t1=new V3(...v.target), K=isNarrow()? (innerWidth<innerHeight?1.9:1.35) : Math.min(1.8, Math.max(1.12, 1550/innerWidth));
   const p1=new V3(...v.pos).sub(t1).multiplyScalar(K).add(t1);
   tween={p0:camera.position.clone(), t0:controls.target.clone(), p1, t1, start:performance.now(), dur:(REDUCED?.3:dur)*1000, arc:Math.min(7, camera.position.distanceTo(p1)*.12)};
@@ -657,6 +691,7 @@ function go(l){
   controls.autoRotate = l<0 && !REDUCED;
   flyTo(l<0?OVERVIEW:VIEWS[l]);
   renderCard(changed);
+  if(l>=0 && changed) LEVELS[l].items.forEach((it,i)=>burst(it.pos, LEVELS[l].color, .8, (auto?.8:1.2)+i*.12));
   const h = l<0 ? '' : LEVELS[l].id;
   if(!auto && location.hash.slice(1)!==h){ try{ history.replaceState(null,'',h?'#'+h:location.pathname+location.search); }catch(e){} }
 }
@@ -664,6 +699,7 @@ function pick(L,i){
   const lvl = L!==cur; cur=L; sel=i; controls.autoRotate=false;
   flyTo(itemView(L, LEVELS[L].items[i].pos), 1.4);
   renderCard(lvl);
+  burst(LEVELS[L].items[i].pos, LEVELS[L].color, 1, auto? .9 : .5);
 }
 const levelFromHash=()=>{ let h=location.hash.slice(1); if(h==='understorey') h='trunk-and-branches'; if(h==='forest-floor') h='rainforest-floor'; return LEVELS.findIndex(L=>L.id===h); };
 addEventListener('hashchange',()=>{ if(location.hash==='#tour'){ kiosk=true; enter(); if(!auto) startAuto(); return; } const l=levelFromHash(); if(l!==cur) go(l); });
@@ -682,16 +718,32 @@ $('#play').addEventListener('click',()=>{ enter(); startAuto(); });
    Any touch, drag, click or key pauses it. Open the page with #tour to start it
    straight away (for screens at events); in that mode it resumes after 45s idle. */
 let auto=null, kiosk=false, lastInput=performance.now();
-const TOUR_STEPS=[{l:-1,i:-1,d:6}];
-LEVELS.forEach((L,l)=>{ TOUR_STEPS.push({l,i:-1,d:7}); L.items.forEach((_,i)=>TOUR_STEPS.push({l,i,d:4.6})); });
+const TOUR_STEPS=[{l:-1,i:-1,d:3.2}];
+LEVELS.forEach((L,l)=>{ TOUR_STEPS.push({l,i:-1,d:3.6}); L.items.forEach((_,i)=>TOUR_STEPS.push({l,i,d:2.5})); });
+const tourbar=$('#tourbar');
+tourbar.innerHTML=[['#ffffff',1],...LEVELS.map((L,l)=>[hex(L.color), L.items.length+1])].map(([c,n])=>`<span style="--c:${c};--n:${n}"><b></b></span>`).join('');
+const segStart=[0]; LEVELS.forEach((L,l)=>segStart.push(segStart[l]+(l===0?1:LEVELS[l-1].items.length+1)));
+function tourProgress(){ const k=Math.min(1,1-(auto.next-performance.now())/(auto.dur*1000)), idx=auto.idx;
+  tourbar.querySelectorAll('b').forEach((b,seg)=>{ const n=seg===0?1:LEVELS[seg-1].items.length+1, a=segStart[seg];
+    b.style.setProperty('--p', idx>=a+n ? 1 : idx<a ? 0 : ((idx-a)+k)/n); }); }
+const cine=$('#cine'); let cineT;
+function cineShow(st){ const set=()=>{
+    if(st.l<0){ cine.style.setProperty('--c','#ffffff'); cine.querySelector('.ck').innerHTML='<i style="background:var(--brand);box-shadow:0 0 14px var(--brand)"></i>Primary Goal';
+      cine.querySelector('.ct').textContent='Our Apprenticeship Pedagogy'; cine.querySelector('.cd').textContent='Evidence-informed, inclusive & continuously innovative practice'; }
+    else { const L=LEVELS[st.l]; cine.style.setProperty('--c',hex(L.color));
+      cine.querySelector('.ck').innerHTML=`<i></i>${pad(st.l+1)} &nbsp;${L.stratum}${st.i>=0?` &nbsp;·&nbsp; ${st.i+1} of ${L.items.length}`:''}`;
+      if(st.i<0){ cine.querySelector('.ct').textContent=L.title; cine.querySelector('.cd').textContent=L.intro.split(/(?<=\.) /)[0]; }
+      else { const it=L.items[st.i]; cine.querySelector('.ct').textContent=it.t; cine.querySelector('.cd').textContent=it.q? `${it.q}. ${it.d}` : it.d; } }
+    cine.classList.remove('swap'); };
+  clearTimeout(cineT); cine.classList.add('swap'); cineT=setTimeout(set, REDUCED?0:320); }
 function progBar(){ return auto ? `<div class="prog"><span style="animation-duration:${auto.dur-.25}s"></span></div>` : ''; }
 const PLAY='<svg viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z"/></svg>', PAUSE='<svg viewBox="0 0 12 12"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z"/></svg>';
 function tourBtn(){ const b=$('#tour'); b.setAttribute('aria-pressed',String(!!auto)); b.querySelector('.ic').innerHTML=auto?PAUSE:PLAY; b.querySelector('.tx').textContent=auto?'Pause tour':'Play tour'; }
-function startAuto(){ auto={idx:-1,next:0,dur:0}; hideHint(); tourBtn(); advance(); }
-function stopAuto(){ if(!auto) return; auto=null; tourBtn(); controls.autoRotate=false; card.querySelector('.prog')?.remove(); }
+function startAuto(){ auto={idx:-1,next:0,dur:0}; hideHint(); tourBtn(); document.body.classList.add('touring'); layout(); advance(); }
+function stopAuto(){ if(!auto) return; auto=null; tourBtn(); controls.autoRotate=false; card.querySelector('.prog')?.remove(); document.body.classList.remove('touring'); layout(); }
 function advance(){ auto.idx=(auto.idx+1)%TOUR_STEPS.length; const st=TOUR_STEPS[auto.idx];
-  auto.dur=st.d+1.8; auto.next=performance.now()+auto.dur*1000;
-  st.i<0 ? go(st.l) : pick(st.l,st.i); }
+  auto.dur=st.d+1.15; auto.next=performance.now()+auto.dur*1000;
+  st.i<0 ? go(st.l) : pick(st.l,st.i); cineShow(st); }
 $('#tour').addEventListener('click',()=>{ lastInput=performance.now(); auto? stopAuto() : startAuto(); });
 const userInput=()=>{ lastInput=performance.now(); stopAuto(); };
 [card,rail,labelsEl].forEach(el=>el.addEventListener('pointerdown',userInput));
@@ -720,6 +772,7 @@ controls.addEventListener('start',()=>{ controls.autoRotate=false; tween=null; h
 /* keep the scene centred in the space the card leaves free (eased, so it never jumps) */
 const off={x:0,y:0,tx:0,ty:0};
 function layout(){ const w=innerWidth, h=innerHeight;
+  if(auto){ off.tx=0; off.ty=Math.round(h*.1); return; }
   if(isNarrow()){ off.tx=0; off.ty=Math.round(card.offsetHeight*.42); }
   else { off.tx=-Math.round((card.offsetWidth+30)*.32); off.ty=Math.round(Math.max(0,card.offsetHeight-h*.35)*.3); } }
 function resize(){ const w=innerWidth,h=innerHeight; camera.aspect=w/h; renderer.setSize(w,h); composer.setSize(w,h); bloom.resolution.set(w,h); layout(); applyOffset(true); }
@@ -736,7 +789,7 @@ function frame(){
   const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
   if(auto && performance.now()>auto.next) advance();
   if(kiosk && !auto && performance.now()-lastInput>45000) startAuto();
-  if(auto){ controls.autoRotate=!tween && !REDUCED; controls.autoRotateSpeed=.22; } else controls.autoRotateSpeed=.35;
+  if(auto){ controls.autoRotate=!tween && !REDUCED; controls.autoRotateSpeed=sel>=0? 1.1 : .7; } else controls.autoRotateSpeed=.35;
   if(tween){ const k=Math.min(1,(performance.now()-tween.start)/tween.dur), e=ease(k);
     camera.position.lerpVectors(tween.p0,tween.p1,e); camera.position.y += Math.sin(Math.PI*k)*tween.arc;
     controls.target.lerpVectors(tween.t0,tween.t1,e); if(k>=1) tween=null; }
@@ -753,6 +806,7 @@ function frame(){
     u.halo.material.opacity = lit ? .45 : .12; });
   crownCore.rotation.y += dt*.3;
   if(isFestive){ twinkle(t); star.rotation.y += dt*.6; }
+  updateBursts(); if(auto) tourProgress();
   pulses.forEach(s=>{ s.position.copy(ring.getPoint((t*.045+s.userData.o)%1)); s.position.y+=.26; });
   shafts.forEach(s=>s.material.opacity=.035+.02*Math.sin(t*.4+s.userData.ph));
 
