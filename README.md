@@ -23,11 +23,15 @@ Our guiding commitment: evidence-informed, inclusive and continuously innovative
 - **Drag** to look around, **scroll** or pinch to zoom.
 - **Click anything that glows** to open that item.
 - Use the **dots on the right** to jump between layers, or the arrow keys. `Esc` returns to the whole tree.
-- Click the **macaw**. You'll see.
+- Click the **macaw**. You'll see (and hear).
 
 ### Auto tour
 
 Click **Play the tour** on the intro screen, or the play button in the bottom-right corner. The camera climbs through every layer and item on a loop (about four minutes a lap, with each stop timed to how much there is to read), with big on-screen captions and a progress bar along the bottom. Any click, drag, scroll or key press pauses it.
+
+### Sound
+
+Ambient rainforest sound (a canopy hush, light drizzle, insects, birds and the odd frog) starts with your first click or key press, because browsers block sound until then. The speaker button in the bottom-right corner mutes it, and the page remembers your choice. Click the macaw for a squawk.
 
 ### Festive lights
 
@@ -50,28 +54,10 @@ Add one of these to the end of the URL:
 
 Open the site with `#tour` on the end, for example `https://pgcs-lab.github.io/pgpedagogy/#tour`. It skips the intro and starts the auto tour. If someone stops to have a play, it picks the tour back up after 45 seconds of nobody touching it. Put the browser in full screen (`F11` on Windows) and leave it running.
 
-## How it's built
+## Requirements
 
-It's one file: `index.html`. No build step, no dependencies to install, no framework.
-
-- 3D: [Three.js](https://threejs.org/) 0.160, loaded from jsDelivr
-- Font: Plus Jakarta Sans, from Google Fonts
-- Everything else (the tree, the forest, the macaw, the fireflies) is generated in code when the page loads
-
-It needs a browser with WebGL, which means any recent Chrome, Edge, Safari or Firefox, desktop or mobile. It also needs an internet connection the first time it loads, to fetch Three.js and the font.
-
-## Editing the words
-
-All of the text lives in one place near the top of the script in `index.html`: the `LEVELS` array. Each layer has a `title`, an `intro`, an optional `callout`, and a list of `items`, each with a title (`t`), an optional subheading (`q`) and a description (`d`).
-
-Change the text, commit, and GitHub Pages will republish within a minute or two. Keep the number of items in each layer the same unless you also want to move things around in the 3D scene.
-
-## Hosting
-
-This repo is published with GitHub Pages from the `main` branch root. On a free GitHub account, Pages only works while the repo is **public**, so leave it that way. There's nothing sensitive in here, just the one HTML file.
-
-To set it up on a fresh repo: **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`**.
+Any recent Chrome, Edge, Safari or Firefox, on desktop or mobile, with an internet connection.
 
 ## Credits
 
-Pedagogy: Primary Goal, built on Tom Sherrington's *The Learning Rainforest* ([teacherhead.com](https://teacherhead.com)). 3D version built with Claude.
+Pedagogy: Primary Goal, built on Tom Sherrington's *The Learning Rainforest* ([teacherhead.com](https://teacherhead.com)).
