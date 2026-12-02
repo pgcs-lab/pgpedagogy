@@ -92,9 +92,12 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 #tour .ic svg{width:12px;height:12px;fill:#fff}
 #tour[aria-pressed="true"]{background:var(--brand);border-color:var(--brand)}
 #tour[aria-pressed="true"] .ic{background:rgba(255,255,255,.2)}
-body.intro #tour,body.intro #festive{opacity:0;pointer-events:none}
+body.intro #tour,body.intro #festive,body.intro #sound{opacity:0;pointer-events:none}
 #festive{position:fixed;right:200px;bottom:30px;z-index:3;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .2s,background .25s,opacity .8s}
-#festive:hover{transform:translateY(-2px)}
+#festive:hover,#sound:hover{transform:translateY(-2px)}
+#sound{position:fixed;right:258px;bottom:30px;z-index:3;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .2s,opacity .8s}
+#sound svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#sound[aria-pressed="false"] svg{opacity:.6}
 #festive svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
 #festive[aria-pressed="true"] svg{fill:#ffd24a;stroke:#ffd24a;filter:drop-shadow(0 0 6px rgba(255,210,74,.8))}
 .prog{position:sticky;bottom:-22px;margin:18px -26px -22px;height:3px;background:rgba(255,255,255,.08);overflow:hidden}
@@ -147,6 +150,7 @@ body.intro #card,body.intro #rail,body.intro .logo{opacity:0;pointer-events:none
   #cine{bottom:40px}#cine .ck{font-size:11px}
   #tour{right:12px;top:66px;bottom:auto;padding:6px;}
   #festive{right:58px;top:66px;bottom:auto;width:42px;height:42px}
+  #sound{right:104px;top:66px;bottom:auto;width:42px;height:42px}
   #tour .tx{display:none}
   .logo{left:18px;top:18px;width:116px}
   #rail{right:12px;top:16px;transform:none;flex-direction:row;gap:2px}
@@ -170,6 +174,7 @@ body.intro #card,body.intro #rail,body.intro .logo{opacity:0;pointer-events:none
 <nav id="rail" aria-label="Layers of the tree"></nav>
 <section id="card" aria-live="polite"></section>
 <div class="hint">Drag to explore · click anything that glows</div>
+<button id="sound" aria-pressed="true"></button>
 <button id="festive" aria-pressed="false" aria-label="Festive lights"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg></button>
 <button id="tour" aria-pressed="false"><span class="ic"></span><span class="tx">Play tour</span></button>
 <div id="cinebg"></div>
@@ -786,7 +791,7 @@ function pickAt(e){ const r=renderer.domElement.getBoundingClientRect(); ptr.set
 renderer.domElement.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; const h=pickAt(e); if(hover && hover!=='macaw') hover.userData.el.classList.remove('peek'); hover=h; if(h && h!=='macaw') h.userData.el.classList.add('peek'); renderer.domElement.style.cursor=h?'pointer':''; });
 renderer.domElement.addEventListener('pointerdown',e=>{ down=[e.clientX,e.clientY]; });
 renderer.domElement.addEventListener('pointerup',e=>{ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6) return; const h=pickAt(e); if(!h) return;
-  if(h==='macaw'){ if(!flight) flight={start:clock.elapsedTime}; toast(SQUAWKS[sq++%SQUAWKS.length]); return; }
+  if(h==='macaw'){ Sound.squawk(); if(!flight) flight={start:clock.elapsedTime}; toast(SQUAWKS[sq++%SQUAWKS.length]); return; }
   pick(h.userData.L,h.userData.i); });
 controls.addEventListener('start',()=>{ controls.autoRotate=false; tween=null; hideHint(); });
 
@@ -871,6 +876,74 @@ function updateLabels(){
     tmp.copy(SIGN_POS[l]).project(camera); if(tmp.z>1){ el.style.visibility='hidden'; return; } el.style.visibility='';
     const x=(tmp.x+1)/2*w, y=(1-tmp.y)/2*h; el.style.transform=`translate(${x+(l===1?10:36)}px,${y}px) translate(0,-50%)`; });
 }
+
+/* ---------------- ambient rainforest sound ----------------
+   Everything is synthesised live with Web Audio: no audio files, nothing to licence.
+   Browsers only allow sound after a click or key press, so it starts on the first one. */
+const Sound=(()=>{
+  let ctx=null, master=null, verb=null, on=true, live=false;
+  try{ on = localStorage.getItem('pg-sound')!=='off'; }catch(e){}
+  const rr=(a,b)=>a+Math.random()*(b-a);
+  const running=()=>ctx && ctx.state==='running' && on && !document.hidden;
+  function noiseBuf(sec,brown){ const n=Math.floor(ctx.sampleRate*sec), b=ctx.createBuffer(2,n,ctx.sampleRate);
+    for(let c=0;c<2;c++){ const d=b.getChannelData(c); let last=0; for(let i=0;i<n;i++){ const w=Math.random()*2-1; if(brown){ last=(last+.02*w)/1.02; d[i]=last*3.5; } else d[i]=w; } } return b; }
+  function impulse(sec){ const n=Math.floor(ctx.sampleRate*sec), b=ctx.createBuffer(2,n,ctx.sampleRate);
+    for(let c=0;c<2;c++){ const d=b.getChannelData(c); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3); } return b; }
+  function loop(buf){ const s=ctx.createBufferSource(); s.buffer=buf; s.loop=true; s.start(); return s; }
+  // a voice: input -> pan -> level -> master (+ a send to the reverb), torn down after the call
+  function voice(pan,level,wet=.4){ const inp=ctx.createGain(), p=ctx.createStereoPanner(), out=ctx.createGain(), w=ctx.createGain();
+    p.pan.value=pan; out.gain.value=level; w.gain.value=wet; inp.connect(p).connect(out); out.connect(master); out.connect(w).connect(verb);
+    setTimeout(()=>{ try{ out.disconnect(); w.disconnect(); }catch(e){} }, 5000); return inp; }
+  function tone(type,t,dur,freqs,dest,peak){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type;
+    o.frequency.setValueAtTime(freqs[0],t); freqs.slice(1).forEach((f,k)=>o.frequency.linearRampToValueAtTime(f,t+dur*(k+1)/(freqs.length-1)));
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+.02); g.gain.setTargetAtTime(0,t+dur*.7,dur*.15);
+    o.connect(g).connect(dest); o.start(t); o.stop(t+dur+.4); }
+  const CALLS=[
+    (t,d)=>{ const n=2+Math.floor(rr(0,3)), b=rr(1800,2600); for(let k=0;k<n;k++) tone('sine',t+k*.28,.2,[b,b*1.5,b*1.2],d,.6); },            // whistle
+    (t,d)=>{ const o=ctx.createOscillator(), v=ctx.createOscillator(), vg=ctx.createGain(), g=ctx.createGain(), len=rr(.4,.9);                   // trill
+      o.frequency.value=rr(3200,4200); v.frequency.value=rr(18,28); vg.gain.value=rr(200,400); v.connect(vg).connect(o.frequency);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.45,t+.05); g.gain.setTargetAtTime(0,t+len,.08);
+      o.connect(g).connect(d); o.start(t); v.start(t); o.stop(t+len+.6); v.stop(t+len+.6); },
+    (t,d)=>{ for(let k=0;k<2;k++) tone('sine',t+k*.55,.4,[620,540],d,.8); },                                                                      // coo
+    (t,d)=>{ const b=rr(1100,1500); for(let k=0;k<3;k++) tone('triangle',t+k*.16,.12,[b,b*1.6],d,.45); },                                         // chip chip chip
+    (t,d)=>{ const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=600; lp.connect(d); for(let k=0;k<2;k++) tone('sawtooth',t+k*.22,.14,[140,108],lp,1); }, // frog
+    (t,d)=>{ const b=rr(700,900); tone('sine',t,.7,[b,b*2.2,b*1.1],d,.5); },                                                                      // long rising call
+  ];
+  function birds(){ if(running()){ CALLS[Math.floor(rr(0,CALLS.length))](ctx.currentTime+.05, voice(rr(-.9,.9), rr(.035,.085))); } setTimeout(birds, rr(1100,4200)); }
+  function build(){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain(); master.gain.value=0; master.connect(ctx.destination);
+    verb=ctx.createConvolver(); verb.buffer=impulse(2.8); const vg=ctx.createGain(); vg.gain.value=.5; verb.connect(vg).connect(master);
+    // the canopy hush: slow, breathing brown noise
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=650; const hg=ctx.createGain(); hg.gain.value=.24;
+    const lfo=ctx.createOscillator(), lg=ctx.createGain(); lfo.frequency.value=.07; lg.gain.value=320; lfo.connect(lg).connect(lp.frequency); lfo.start();
+    loop(noiseBuf(8,true)).connect(lp).connect(hg).connect(master);
+    // a light drizzle on the leaves
+    const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=5200; const rg=ctx.createGain(); rg.gain.value=.016;
+    loop(noiseBuf(6,false)).connect(hp).connect(rg).connect(master);
+    // insects: two cicada-ish layers that come and go
+    [[4300,-.6,31],[5200,.55,47]].forEach(([f,pan,am])=>{ const o=ctx.createOscillator(), a=ctx.createGain(), m=ctx.createOscillator(), mg=ctx.createGain(), env=ctx.createGain(), p=ctx.createStereoPanner();
+      o.frequency.value=f; a.gain.value=.5; m.type='square'; m.frequency.value=am; mg.gain.value=.5; m.connect(mg).connect(a.gain); env.gain.value=0; p.pan.value=pan;
+      o.connect(a).connect(env).connect(p).connect(master); o.start(); m.start();
+      const phrase=()=>{ const d=rr(2,6); if(running()){ const t=ctx.currentTime; env.gain.setTargetAtTime(.011,t,.4); env.gain.setTargetAtTime(0,t+d,.6); } setTimeout(phrase,(d+rr(2,9))*1000); };
+      setTimeout(phrase, rr(500,3000)); });
+    birds();
+  }
+  function start(){ if(!on) return; if(live && ctx && ctx.state==='running') return;
+    if(!ctx){ try{ build(); }catch(e){ return; } }
+    ctx.resume().catch(()=>{}); master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(1,ctx.currentTime,1.2); live=true; }
+  function stop(){ if(!ctx) return; master.gain.setTargetAtTime(0,ctx.currentTime,.25); live=false; setTimeout(()=>{ if(!on) ctx.suspend(); },1200); }
+  function squawk(){ if(!running()) return; const t=ctx.currentTime, d=voice(0,.11,.25), bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1400; bp.Q.value=2; bp.connect(d);
+    tone('sawtooth',t,.32,[900,1500,800],bp,1); tone('sawtooth',t+.4,.25,[1000,1400,700],bp,.8); }
+  const SPK='<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>', ON_=SPK+'<path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>', OFF_=SPK+'<path d="M16 9.5l5 5M21 9.5l-5 5"/>';
+  function paint(){ const b=document.getElementById('sound'); b.setAttribute('aria-pressed',String(on)); b.innerHTML=`<svg viewBox="0 0 24 24">${on?ON_:OFF_}</svg>`; b.title=on?'Sound on':'Sound off'; b.setAttribute('aria-label',on?'Mute rainforest sound':'Play rainforest sound'); }
+  function toggle(){ on=!on; try{ localStorage.setItem('pg-sound', on?'on':'off'); }catch(e){} on? start() : stop(); paint(); }
+  document.addEventListener('visibilitychange',()=>{ if(!ctx) return; if(document.hidden) ctx.suspend(); else if(on && live) ctx.resume(); });
+  ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,e=>{ if(e.target.closest && e.target.closest('#sound')) return; start(); },true));
+  return {toggle, squawk, paint};
+})();
+document.getElementById('sound').addEventListener('click',()=>Sound.toggle());
+Sound.paint();
 
 renderCard(false); resize();
 tourBtn(); setFestive(FESTIVE_DEFAULT);
