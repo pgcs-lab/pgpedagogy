@@ -11,7 +11,7 @@ Its basis is Tom Sherrington's *The Learning Rainforest*. Read it from the groun
 | # | Layer | What it shows | Strand |
 |---|-------|---------------|--------|
 | 1 | Roots | Eight beliefs about learning through apprenticeships | Establishing the conditions |
-| 2 | Rainforest floor | Design backwards from the change (a trail you plan from the target end first) | The workplace context |
+| 2 | Rainforest floor | Design backwards from the change (a trail you plan from the target end first), plus radical candour and a culture of kindness running through the ground | The workplace context |
 | 3 | Trunk and branches | Put each KSB where it is learned best | Building the knowledge structure |
 | 4 | Canopy | How learning develops (a five-stage cycle on a looping vine) | Exploring the possibilities |
 | 5 | Emergent | The result: Knowledge, Skills, Behaviours, Identity, Impact | The outcome |
@@ -27,7 +27,7 @@ Our guiding commitment: evidence-informed, inclusive and continuously innovative
 
 ### Auto tour
 
-Click **Play the tour** on the intro screen, or the play button in the bottom-right corner. The camera climbs through every layer and item on a loop (about two minutes a lap), with big on-screen captions and a progress bar along the bottom. Any click, drag, scroll or key press pauses it.
+Click **Play the tour** on the intro screen, or the play button in the bottom-right corner. The camera climbs through every layer and item on a loop (about four minutes a lap, with each stop timed to how much there is to read), with big on-screen captions and a progress bar along the bottom. Any click, drag, scroll or key press pauses it.
 
 ### Festive lights
 
