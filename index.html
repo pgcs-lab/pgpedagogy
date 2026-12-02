@@ -618,11 +618,14 @@ function makeMacaw(){
   add(new THREE.ConeGeometry(.13,.34,6), beak, [0,-.08,.36], [1,1,1], [Math.PI/2+.7,0,0], head);
   add(new THREE.SphereGeometry(.045,6,4), blk, [.14,.08,.22], [1,1,1], [0,0,0], head);
   add(new THREE.SphereGeometry(.045,6,4), blk, [-.14,.08,.22], [1,1,1], [0,0,0], head);
-  const wings=[-1,1].map(sx=>{ const w=new THREE.Group(); w.position.set(sx*.33,.85,-.02); g.add(w);
+  const wings=[-1,1].map(sx=>{ const w=new THREE.Group(); w.position.set(sx*.25,.85,-.06); g.add(w);
     add(new THREE.SphereGeometry(.3,7,5), yel, [sx*.08,-.15,0], [.35,.8,.7], [0,0,0], w);
     add(new THREE.SphereGeometry(.3,7,5), blu, [sx*.1,-.62,-.08], [.3,1.1,.6], [-.2,0,0], w); return w; });
-  add(new THREE.ConeGeometry(.16,1.7,5), red, [0,-.5,-.42], [1,1,.6], [Math.PI-.35,0,0]);
-  add(new THREE.ConeGeometry(.1,1.2,5), blu, [0,-.6,-.5], [1,1,.6], [Math.PI-.3,0,0]);
+  // tail: hangs from the rump, down and back, long red feathers with blue tips
+  const tail=new THREE.Group(); tail.position.set(0,.2,-.22); tail.rotation.x=.38; g.add(tail);
+  const feather=(r,h)=>{ const geo=new THREE.ConeGeometry(r,h,6); geo.rotateX(Math.PI); geo.translate(0,-h/2,0); return geo; };
+  [[-.07,red,1.55,.13],[.07,red,1.55,.13],[0,red,1.75,.15]].forEach(([x,m,h,r])=>{ const f=new THREE.Mesh(feather(r,h),m); f.position.x=x; f.scale.z=.45; f.rotation.z=x*1.2; tail.add(f); });
+  const tip=new THREE.Mesh(feather(.085,.75),blu); tip.position.set(0,-1.0,-.03); tip.scale.z=.5; tail.add(tip);
   g.userData={head,wings};
   return g;
 }
