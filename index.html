@@ -65,6 +65,8 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 .navbtns svg{width:14px;height:14px}
 .chips{display:flex;gap:7px;margin-top:18px;flex-wrap:wrap}
 .chip{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);font-weight:700;font-size:13.5px;display:grid;place-items:center;transition:.2s}
+.chip.gap{margin-left:14px;position:relative}
+.chip.gap::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:1px;background:var(--line)}
 .chip:hover{border-color:var(--c);transform:translateY(-2px)}
 .chip[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#0b1610}
 .more{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);animation:up .4s ease}
@@ -219,13 +221,15 @@ const LEVELS = [
    ]},
  { id:'rainforest-floor', stratum:'Rainforest floor', short:'The workplace context', lens:['pg','Our addition to the metaphor'], group:'Curriculum design', color:0x9be35a,
    title:'Design backwards from the change',
-   intro:'The ground the learning journey grows from: the workplace and the change it needs. We work backwards from changed learner behaviour, not forwards from the KSB list or slide content.',
+   intro:'The ground the learning journey grows from: the workplace and the change it needs. We work backwards from changed learner behaviour, not forwards from the KSB list or slide content. Running through the ground beneath it all: radical candour and a culture of kindness.',
    callout:['Follow the trail in reverse','Start at the target, walk back to the trailhead, then check the journey still leads to the change.'],
    items:[
     {t:'Desired workplace change', q:'What should the learner do differently?', d:'Start with the behaviour you want to see at work on a Monday morning.'},
     {t:'Evidence of impact', q:'What would demonstrate the change?', d:'Agree what would count as proof, from the employer’s point of view as well as ours.'},
     {t:'KSBs & foundations', q:'What knowledge, skills, behaviours and practices are required?', d:'Only now map to the standard, pulling in the KSBs the change actually depends on.'},
     {t:'Design the journey', q:'What experiences will enable the change?', d:'Build the sequence of experiences that gets the learner from here to there.'},
+    {t:'Radical candour', q:'Care personally, challenge directly', d:'Honest, specific feedback, given because we care about the person and their growth. Not brutal, not vague: kind enough to be clear.', extra:true},
+    {t:'Culture of kindness', q:'Safe to try, safe to ask', d:'Kindness is the soil everything else grows in. Apprentices, coaches and employers feel safe to have a go, get it wrong and ask for help.', extra:true},
    ]},
  { id:'trunk-and-branches', stratum:'Trunk and branches', short:'Building the knowledge structure', lens:['s','Building the knowledge structure'], group:'Curriculum design', color:0x4aa3ff,
    title:'Put each KSB where it is learned best',
@@ -420,7 +424,19 @@ TRAIL_T.forEach((t,i)=>{
   const moss = new THREE.Mesh(new THREE.IcosahedronGeometry(.42,0), mat(0x58923a)); moss.position.set(x,gy+1.72,z); moss.scale.set(1,.45,1); scene.add(moss);
   hotspot(new V3(x, gy+2.45, z), 1, i, .5);
 });
-const TRAIL_C = LEVELS[1].items.reduce((a,it)=>a.add(it.pos), new V3()).multiplyScalar(1/4);
+const TRAIL_C = LEVELS[1].items.slice(0,4).reduce((a,it)=>a.add(it.pos), new V3()).multiplyScalar(1/4);
+// radical candour and culture of kindness: glowing fungi beside the trail, wired into it by mycelium
+[[.555,4],[.83,5]].forEach(([t,i])=>{
+  const p=trail.getPointAt(t), out=trail.getTangentAt(t).cross(UP).normalize().multiplyScalar(-3.8);
+  const x=p.x+out.x, z=p.z+out.z, gy=groundH(x,z), stemM=mat(0xefe6cf), capM=mat(0xcff59a,{emissive:0x9be35a, emissiveIntensity:.9});
+  for(let k=0;k<6;k++){ const a=k/6*Math.PI*2+R(0,.6), r=k? R(.5,1.1):0, h=k? R(.35,.8):1.15, cx=x+Math.cos(a)*r, cz=z+Math.sin(a)*r, cy=groundH(cx,cz);
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(.07*(h+.4),.1*(h+.4),h,6), stemM); st.position.set(cx,cy+h/2,cz); scene.add(st);
+    const cap=new THREE.Mesh(new THREE.SphereGeometry(.28*(h+.4),8,5,0,Math.PI*2,0,Math.PI/2), capM); cap.position.set(cx,cy+h,cz); cap.scale.y=.7; scene.add(cap); }
+  const tp=trail.getPointAt(t), mid=new V3((x+tp.x)/2+R(-.6,.6),0,(z+tp.z)/2+R(-.6,.6));
+  const myc=new THREE.CatmullRomCurve3([new V3(x,0,z),mid,new V3(tp.x,0,tp.z)]).getPoints(30).map(q=>new V3(q.x,groundH(q.x,q.z)+.08,q.z));
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(myc), new THREE.LineBasicMaterial({color:0xcff59a,transparent:true,opacity:.7})));
+  hotspot(new V3(x, gy+2.2, z), 1, i, .5);
+});
 // archery target behind the 'desired change' marker
 {
   const p = LEVELS[1].items[0].pos, tg = new THREE.Group();
@@ -671,7 +687,7 @@ function renderCard(animate){
         <div class="navbtns"><button data-go="${cur-1}" aria-label="Down a layer">${ARROW('M10 3 5 8l5 5')}</button><button data-go="${cur<4?cur+1:-1}" aria-label="Up a layer">${ARROW('M6 3l5 5-5 5')}</button></div>
         <h2>${L.title}</h2>
         <p>${L.intro}</p>
-        <div class="chips">${L.items.map((x,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===sel}" title="${x.t}">${chipText(cur,i)}</button>`).join('')}</div>
+        <div class="chips">${L.items.map((x,i)=>`<button class="chip${x.extra&&!L.items[i-1].extra?' gap':''}" data-i="${i}" aria-pressed="${i===sel}" title="${x.t}">${chipText(cur,i)}</button>`).join('')}</div>
         ${it ? `<div class="more"><b>${it.t}</b>${it.q?`<div class="q">${it.q}</div>`:''}<div class="d">${it.d}</div></div>`
              : L.callout ? `<div class="more"><div class="x"><b>${L.callout[0]}</b> ${L.callout[1]}</div></div>` : ''}
         ${progBar()}`;
@@ -718,8 +734,10 @@ $('#play').addEventListener('click',()=>{ enter(); startAuto(); });
    Any touch, drag, click or key pauses it. Open the page with #tour to start it
    straight away (for screens at events); in that mode it resumes after 45s idle. */
 let auto=null, kiosk=false, lastInput=performance.now();
-const TOUR_STEPS=[{l:-1,i:-1,d:3.2}];
-LEVELS.forEach((L,l)=>{ TOUR_STEPS.push({l,i:-1,d:3.6}); L.items.forEach((_,i)=>TOUR_STEPS.push({l,i,d:2.5})); });
+const words=t=>t.trim().split(/\s+/).length, readTime=(t,min)=>Math.min(9, Math.max(min, 1.8+words(t)/3.5));
+const TOUR_STEPS=[{l:-1,i:-1,d:5}];
+LEVELS.forEach((L,l)=>{ TOUR_STEPS.push({l,i:-1,d:readTime(L.title+' '+L.intro.split(/(?<=\.) /)[0],5)});
+  L.items.forEach((it,i)=>TOUR_STEPS.push({l,i,d:readTime([it.t,it.q||'',it.d].join(' '),4.5)})); });
 const tourbar=$('#tourbar');
 tourbar.innerHTML=[['#ffffff',1],...LEVELS.map((L,l)=>[hex(L.color), L.items.length+1])].map(([c,n])=>`<span style="--c:${c};--n:${n}"><b></b></span>`).join('');
 const segStart=[0]; LEVELS.forEach((L,l)=>segStart.push(segStart[l]+(l===0?1:LEVELS[l-1].items.length+1)));
